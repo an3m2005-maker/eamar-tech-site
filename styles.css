@@ -150,7 +150,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
 .system-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .system-card li { color: #e2e8f0; position: relative; padding-right: 20px; }
 .system-card li::before { content: '✓'; position: absolute; right: 0; color: #f59e0b; font-weight: 800; }
-.system-kicker { color: #fbbf24; font-weight: 800; font-size: .9rem; }
+.system-kicker { color: #f5a51c; font-weight: 800; font-size: .9rem; }
 .system-card-accent {
   background: linear-gradient(145deg, rgba(245,158,11,.16), rgba(15,31,53,.88));
   border-color: rgba(245,158,11,.35);
@@ -172,7 +172,7 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}b
   color: #cbd5e1;
   line-height: 1.8;
 }
-.systems-note strong { color: #fbbf24; white-space: nowrap; }
+.systems-note strong { color: #f5a51c; white-space: nowrap; }
 @media (max-width: 820px) {
   .systems-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 30px; }
   .system-card { padding: 24px; }
@@ -611,8 +611,8 @@ body{line-height:1.7}
 .work-tag{background:#fff7ed;color:#b45309}.work-state{background:#ecfdf5;color:#047857}
 .work-card h3{margin:0;font-size:24px;color:#081426}.work-card p{margin:0;color:#5f6b7c;line-height:1.9}
 .work-features{display:flex;flex-wrap:wrap;gap:8px}.work-features span{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;font-size:13px;color:#475569}
-.work-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.work-card-method{background:linear-gradient(145deg,#0b172a,#12233d);border-color:#233550;color:#fff}.work-card-method h3{color:#fff}.work-card-method p{color:#cbd5e1}.work-card-method .work-tag{background:rgba(245,158,11,.13);color:#fbbf24}
-.work-flow{list-style:none;padding:0;margin:2px 0 4px;display:grid;gap:11px}.work-flow li{display:flex;align-items:center;gap:11px;color:#e2e8f0}.work-flow b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(245,158,11,.14);color:#fbbf24;font-size:12px}
+.work-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.work-card-method{background:linear-gradient(145deg,#0b172a,#12233d);border-color:#233550;color:#fff}.work-card-method h3{color:#fff}.work-card-method p{color:#cbd5e1}.work-card-method .work-tag{background:rgba(245,158,11,.13);color:#f5a51c}
+.work-flow{list-style:none;padding:0;margin:2px 0 4px;display:grid;gap:11px}.work-flow li{display:flex;align-items:center;gap:11px;color:#e2e8f0}.work-flow b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(245,158,11,.14);color:#f5a51c;font-size:12px}
 .quote-callout{margin-top:28px;border:1px solid #e5e7eb;border-radius:22px;padding:26px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:22px;box-shadow:0 10px 30px rgba(15,23,42,.05)}
 .quote-callout h3{margin:6px 0 8px;font-size:22px}.quote-callout p{margin:0;color:#64748b;line-height:1.8;max-width:760px}
 @media(max-width:950px){.work-grid{grid-template-columns:1fr 1fr}.work-card-method{grid-column:1/-1}.quote-callout{align-items:flex-start;flex-direction:column}}
@@ -630,12 +630,12 @@ body{line-height:1.7}
 
 /* بيانات دخول التجربة: سطر واحد تحت عنوان قسم الأنظمة بدل تكرارها تحت كل نظام */
 .demo-credentials{margin:14px auto 0;max-width:680px;text-align:center;font-size:.92rem;color:#e2e8f0}
-.demo-credentials b{color:#fbbf24}
+.demo-credentials b{color:#f5a51c}
 /* أيقونات الخدمات بدل الأرقام */
 .service-icon svg{width:20px;height:20px}
 /* رابط «اطلب نسخة تجربة خاصة بك»: يبان كرابط واضح بلون الهوية */
 .open-demo-note{margin-top:14px;opacity:1}
-.open-demo-note a{color:#fbbf24;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.open-demo-note a{color:#f5a51c;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .open-demo-note a::after{content:" ←";text-decoration:none;display:inline-block;margin-inline-start:4px}
 .open-demo-note a:hover{color:#fcd34d}
 
