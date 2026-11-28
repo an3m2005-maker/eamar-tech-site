@@ -13,7 +13,7 @@
 .try-card dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
 .try-card dt{font-weight:800}
 .try-card dd{margin:0;color:#aebccd;font-size:13px;text-align:left}
-.try-steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
+.try-steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;counter-reset:s}
 .try-steps li{counter-increment:s;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 18px;background:#fff}
 .try-steps li::before{content:counter(s);display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#0b1a2e;color:var(--gold-2);font-weight:900;margin-bottom:14px}
 .try-steps h3{font-size:16px;margin:0 0 6px}
