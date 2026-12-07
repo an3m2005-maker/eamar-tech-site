@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طباعة حُسبان</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#0f1f3d;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;color:#0f1f3d;border-radius:18px;max-width:520px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  h1{margin:0 0 6px;font-size:22px}
+  h1 b{color:#d98a00}
+  .sub{color:#5b6b80;font-size:14px;margin:0 0 18px;line-height:1.7}
+  .st{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;font-weight:700;margin-bottom:14px}
+  .st i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .ok{background:#e8f7ee;color:#11713a}.ok i{background:#1bb35a}
+  .wait{background:#fff6e5;color:#8a5a00}.wait i{background:#f5a623}
+  .bad{background:#fdecec;color:#a11d1d}.bad i{background:#e03131}
+  .row{font-size:14px;line-height:1.8;color:#33435a}
+  ul{margin:6px 0 14px;padding-inline-start:20px;font-size:14px;line-height:1.8}
+  .log{background:#f4f6fa;border-radius:10px;padding:10px;font-size:13px;max-height:180px;overflow:auto;line-height:1.7}
+  .log div{border-bottom:1px dashed #d5dbe5;padding:2px 0}
+  button{background:#0f1f3d;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .note{font-size:12px;color:#7a8799;margin-top:14px;line-height:1.7}
+  #stage{position:fixed;left:-10000px;top:0;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>نافذة الطباعة — <b>حُسبان</b></h1>
+  <p class="sub">اترك هذه النافذة مفتوحة بجانب نقطة البيع. توصل الفواتير وتذاكر المطبخ إلى طابعاتها تلقائيًا بدون أي نافذة طباعة.</p>
+  <div id="st" class="st wait"><i></i><span>جارٍ الاتصال ببرنامج الطباعة…</span></div>
+  <div class="row" id="printersBox"></div>
+  <div style="display:flex;gap:8px;margin:10px 0 14px">
+    <button id="retry" type="button">إعادة الاتصال</button>
+  </div>
+  <div class="row"><b>آخر العمليات</b></div>
+  <div class="log" id="log"><div>لا توجد عمليات بعد.</div></div>
+  <p class="note">يحتاج جهاز الكاشير برنامج <b>QZ Tray</b> المجاني مع شهادة حُسبان. إذا طلب المتصفح السماح بالوصول إلى التطبيقات على هذا الجهاز، اختر «سماح».</p>
+</div>
+<iframe id="stage" title="معاينة" aria-hidden="true"></iframe>
+
+<script src="qz-tray.js"></script>
+<script>
+(function(){
+  'use strict';
+  var CERT = [
+'-----BEGIN CERTIFICATE-----',
+'MIID6zCCAtOgAwIBAgIUQH6FHifikSuRup/4wdGejDDpPQUwDQYJKoZIhvcNAQEL',
+'BQAwgYQxCzAJBgNVBAYTAlNBMRQwEgYDVQQKDAtTYW5qYWsgVGVjaDEPMA0GA1UE',
+'CwwGSGVzYmFuMSkwJwYDVQQDDCBIZXNiYW4gUHJpbnRpbmcgKHNhbmpha3RlY2gu',
+'Y29tKTEjMCEGCSqGSIb3DQEJARYUc2FuamFrdGVjaEBnbWFpbC5jb20wHhcNMjYx',
+'MjA3MTMzMzAyWhcNNDYxMjAyMTMzMzAyWjCBhDELMAkGA1UEBhMCU0ExFDASBgNV',
+'BAoMC1NhbmphayBUZWNoMQ8wDQYDVQQLDAZIZXNiYW4xKTAnBgNVBAMMIEhlc2Jh',
+'biBQcmludGluZyAoc2FuamFrdGVjaC5jb20pMSMwIQYJKoZIhvcNAQkBFhRzYW5q',
+'YWt0ZWNoQGdtYWlsLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEB',
+'AOGw9lWGfYvbSZC/+0ROrxqsDTsFBjA2RRN6DKYB55yxeZwxNJLdSVx6LoJ+UmFZ',
+'vo54OgXT5MmstxjJcjjvLQp7GkGdnMCvWYnePAGM8Ds4+97nidohoHX02VUe/ZEa',
+'lWG0DX+SdX5Hyf1akkGk3oXBsqnq0cfaJBJmb4L0F9Y1RI8eoJPZMjYhgPZWS4UV',
+'7P7X2i/l/aQd3mGfGbyREKvJzYw9mKu+SIabo231OWI6AsN2dPheHiKydIR0W/0U',
+'weZ/n5rcWK6vQZSnyVnFW9xjH/LERzLpUdzSTTyhB6zYsmRQFEj+1d2C7yv5ptV2',
+'4nxZy1r9jrGuN5rn87Ds32kCAwEAAaNTMFEwHQYDVR0OBBYEFNiTIHc4s1NCAPIp',
+'SuJBzjyh/sAfMB8GA1UdIwQYMBaAFNiTIHc4s1NCAPIpSuJBzjyh/sAfMA8GA1Ud',
+'EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBACYgVHr8vnycSrLKAeiSY+M8',
+'5qggjInm0/H/s6zyM4l3yj+/BRiR+7Q2wgaFxs5A6LHpSEyLteBlGe/jbkymk9f8',
+'Jy3B9xHi3oB5kbvCTNnrriwMJ2jCVOasm3yCbGE+I8uzE7KuvyjNe1vlE06ifqTz',
+'GwPmFcMZPWY3bSqFE+AG1/77Nj0TCbFkgUmUZbea7M87tKlJcxs3aosRDisFj7di',
+'esQ8CF8XLsTEsAlLjvBhmDqJ9KC0F55Iq+tZykX0Hi77gDIb5bedRi1Vl/2Ss41c',
+'SdjbTx7GJZQ9WtYzXL8yy1AIZBw5OZA9Nydzq3G37LFnZpDsagGx0pf2ojzbYcM=',
+'-----END CERTIFICATE-----'].join('\n');
+  var ORIGIN_OK = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var NS = 'hesban-print';
+  var client = null, clientOrigin = '', seq = 0, pending = {}, libText = null, printers = [];
+  var connected = false, connecting = false;
+
+  function $(id){ return document.getElementById(id); }
+  function status(kind, text){ var s = $('st'); s.className = 'st ' + kind; s.querySelector('span').textContent = text; }
+  function log(text){
+    var l = $('log'); if(l.firstChild && l.firstChild.textContent === 'لا توجد عمليات بعد.') l.innerHTML = '';
+    var d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('ar-EG') + ' — ' + text;
+    l.insertBefore(d, l.firstChild); while(l.children.length > 40) l.removeChild(l.lastChild);
+  }
+  function send(msg){ if(client && clientOrigin){ msg.ns = NS; try{ client.postMessage(msg, clientOrigin); }catch(e){} } }
+
+  /* ---- التوقيع: يطلبه من نقطة البيع (الخادم يوقّع بالمفتاح الخاص) ---- */
+  qz.security.setCertificatePromise(function(resolve){ resolve(CERT); });
+  qz.security.setSignatureAlgorithm('SHA256');
+  qz.security.setSignaturePromise(function(toSign){
+    return function(resolve){
+      if(!client){ resolve(); return; }
+      var id = 's' + (++seq);
+      var t = setTimeout(function(){ if(pending[id]){ delete pending[id]; resolve(); } }, 15000);
+      pending[id] = function(sig){ clearTimeout(t); resolve(sig || undefined); };
+      send({ type: 'sign', id: id, data: toSign });
+    };
+  });
+
+  function showPrinters(){
+    $('printersBox').innerHTML = printers.length
+      ? '<b>الطابعات على هذا الجهاز:</b><ul>' + printers.map(function(p){ return '<li>' + p.replace(/[<>&]/g,'') + '</li>'; }).join('') + '</ul>'
+      : '';
+  }
+  function connect(){
+    if(connecting || (qz.websocket.isActive() && connected)) return Promise.resolve();
+    connecting = true; status('wait', 'جارٍ الاتصال ببرنامج الطباعة…');
+    var p = qz.websocket.isActive() ? Promise.resolve() : qz.websocket.connect({ retries: 2, delay: 1 });
+    return p.then(function(){ return qz.printers.find(); }).then(function(list){
+      printers = Array.isArray(list) ? list : [list]; connected = true; connecting = false;
+      status('ok', 'متصل — الطباعة التلقائية تعمل'); showPrinters();
+      send({ type: 'ready', connected: true, printers: printers });
+    }).catch(function(e){
+      connected = false; connecting = false;
+      var m = String(e && e.message || e);
+      var txt = /Unable to establish|connection|refused|LNA|network/i.test(m)
+        ? 'غير متصل — تأكد أن QZ Tray يعمل، وأن المتصفح مسموح له بالوصول إلى التطبيقات على هذا الجهاز'
+        : 'غير متصل — ' + m;
+      status('bad', txt); send({ type: 'ready', connected: false, error: txt });
+    });
+  }
+  qz.websocket.setClosedCallbacks(function(){ connected = false; status('bad', 'انقطع الاتصال ببرنامج الطباعة — جارٍ إعادة المحاولة'); setTimeout(connect, 4000); });
+
+  /* ---- تحويل التذكرة إلى صورة بنفس شكلها في المتصفح ---- */
+  function loadLib(){
+    if(libText) return Promise.resolve(libText);
+    return fetch('html-to-image.js').then(function(r){ return r.text(); }).then(function(t){ libText = t; return t; });
+  }
+  function renderPng(html, dotsWidth){
+    return loadLib().then(function(lib){
+      return new Promise(function(resolve, reject){
+        var f = $('stage');
+        f.style.width = '1000px'; f.style.height = '3000px';
+        f.onload = function(){
+          var w = f.contentWindow, d = f.contentDocument;
+          try{
+            var s = d.createElement('script'); s.textContent = lib; d.head.appendChild(s);
+            var body = d.body; body.style.background = '#fff'; body.style.color = '#000';
+            Array.prototype.forEach.call(d.querySelectorAll('img'), function(im){ im.loading = 'eager'; });
+            var imgs = Array.prototype.map.call(d.images, function(im){ return im.complete ? 0 : new Promise(function(r){ im.onload = im.onerror = r; }); });
+            Promise.all(imgs).then(function(){ return (d.fonts && d.fonts.ready) || 0; }).then(function(){
+              var wrap = d.createElement('div');
+              var bcs = w.getComputedStyle(body);
+              wrap.style.cssText = 'background:#fff;color:#000;direction:rtl;padding:2px 0;width:' + bcs.width + ';font-family:' + bcs.fontFamily + ';font-size:' + bcs.fontSize;
+              while(body.firstChild) wrap.appendChild(body.firstChild);
+              body.appendChild(wrap); body.style.margin = '0';
+              var cssW = wrap.getBoundingClientRect().width || 288;
+              var ratio = dotsWidth ? (dotsWidth / cssW) : 2;
+              return w.htmlToImage.toPng(wrap, { pixelRatio: ratio, backgroundColor: '#ffffff' });
+            }).then(function(url){ resolve(url.split(',')[1]); }).catch(reject);
+          }catch(e){ reject(e); }
+        };
+        f.srcdoc = String(html || '');
+      });
+    });
+  }
+  var KINDS = { thermal80: 576, thermal58: 384, page: 0 };
+  var queue = Promise.resolve();
+  function doPrint(job){
+    var dots = KINDS.hasOwnProperty(job.kind) ? KINDS[job.kind] : 576;
+    return renderPng(job.html, dots || 0).then(function(b64){
+      var cfg, data;
+      if(dots){
+        cfg = qz.configs.create(job.printer, { jobName: job.title || 'حسبان' });
+        data = [
+          '\x1B\x40',
+          { type: 'raw', format: 'image', flavor: 'base64', data: b64, options: { language: 'ESCPOS', dotDensity: 'double' } },
+          '\x0A\x0A\x0A\x0A',
+          '\x1D\x56\x41\x03'
+        ];
+      } else {
+        cfg = qz.configs.create(job.printer, { jobName: job.title || 'حسبان', margins: 5, units: 'mm' });
+        data = [{ type: 'pixel', format: 'image', flavor: 'base64', data: b64 }];
+      }
+      return qz.print(cfg, data);
+    });
+  }
+
+  window.addEventListener('message', function(ev){
+    var m = ev.data;
+    if(!m || m.ns !== NS || !ORIGIN_OK.test(ev.origin)) return;
+    client = ev.source; clientOrigin = ev.origin;
+    if(m.type === 'hello'){ connect().then(function(){ send({ type: 'ready', connected: connected, printers: printers }); }); return; }
+    if(m.type === 'signed'){ var cb = pending[m.id]; if(cb){ delete pending[m.id]; cb(m.sig); } return; }
+    if(m.type === 'printers'){ connect().then(function(){ send({ type: 'printers', id: m.id, list: printers, connected: connected }); }); return; }
+    if(m.type === 'print'){
+      queue = queue.then(function(){ return connect(); }).then(function(){
+        if(!connected) throw new Error('غير متصل ببرنامج الطباعة');
+        return doPrint(m);
+      }).then(function(){
+        log('طُبعت «' + (m.title || 'مستند') + '» على ' + m.printer);
+        send({ type: 'printed', id: m.id, ok: true });
+      }).catch(function(e){
+        var err = String(e && e.message || e);
+        log('تعذّرت طباعة «' + (m.title || 'مستند') + '»: ' + err);
+        send({ type: 'printed', id: m.id, ok: false, error: err });
+      });
+    }
+  });
+
+  if(/[?&]test=1/.test(location.search)) window.__hesbanRender = renderPng;
+  $('retry').addEventListener('click', function(){ connected = false; connect(); });
+  if(window.opener){ try{ window.opener.postMessage({ ns: NS, type: 'bridge-open' }, '*'); }catch(e){} }
+  connect();
+})();
+</script>
+</body>
+</html>
