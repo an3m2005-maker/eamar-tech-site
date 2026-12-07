@@ -153,25 +153,39 @@
       });
     });
   }
-  var KINDS = { thermal80: 576, thermal58: 384, page: 0 };
+  /* thermal80/58: عبر تعريف الطابعة في ويندوز (نفس مسار الطباعة العادية) بمقاس الورق الفعلي
+     thermal80raw/58raw: أوامر ESC/POS مباشرة (للطابعات المعرفة كـ Generic / Text Only) */
+  var KINDS = {
+    thermal80: { dots: 576, mm: 72, raw: false }, thermal58: { dots: 384, mm: 48, raw: false },
+    thermal80raw: { dots: 576, mm: 72, raw: true }, thermal58raw: { dots: 384, mm: 48, raw: true },
+    page: { dots: 0, mm: 0, raw: false }
+  };
   var queue = Promise.resolve();
+  function imgSize(b64){
+    return new Promise(function(res){ var im = new Image(); im.onload = function(){ res({ w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function(){ res({ w: 1, h: 1 }); }; im.src = 'data:image/png;base64,' + b64; });
+  }
   function doPrint(job){
-    var dots = KINDS.hasOwnProperty(job.kind) ? KINDS[job.kind] : 576;
-    return renderPng(job.html, dots || 0).then(function(b64){
-      var cfg, data;
-      if(dots){
-        cfg = qz.configs.create(job.printer, { jobName: job.title || 'حسبان' });
-        data = [
+    var k = KINDS.hasOwnProperty(job.kind) ? KINDS[job.kind] : KINDS.thermal80;
+    return renderPng(job.html, k.dots || 0).then(function(b64){
+      if(k.raw){
+        return qz.print(qz.configs.create(job.printer, { jobName: job.title || 'حسبان' }), [
           '\x1B\x40',
           { type: 'raw', format: 'image', flavor: 'base64', data: b64, options: { language: 'ESCPOS', dotDensity: 'double' } },
           '\x0A\x0A\x0A\x0A',
           '\x1D\x56\x41\x03'
-        ];
-      } else {
-        cfg = qz.configs.create(job.printer, { jobName: job.title || 'حسبان', margins: 5, units: 'mm' });
-        data = [{ type: 'pixel', format: 'image', flavor: 'base64', data: b64 }];
+        ]);
       }
-      return qz.print(cfg, data);
+      if(!k.mm){
+        return qz.print(qz.configs.create(job.printer, { jobName: job.title || 'حسبان', margins: 5, units: 'mm' }),
+          [{ type: 'pixel', format: 'image', flavor: 'base64', data: b64 }]);
+      }
+      return imgSize(b64).then(function(sz){
+        var h = Math.max(20, Math.ceil(sz.h / sz.w * k.mm) + 2);
+        return qz.print(qz.configs.create(job.printer, {
+          jobName: job.title || 'حسبان', units: 'mm', size: { width: k.mm, height: h }, margins: 0,
+          scaleContent: true, colorType: 'blackwhite', interpolation: 'nearest-neighbor'
+        }), [{ type: 'pixel', format: 'image', flavor: 'base64', data: b64 }]);
+      });
     });
   }
 
