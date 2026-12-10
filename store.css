@@ -224,3 +224,5 @@ picture{display:contents}
 .lp-ledger-total b{background:var(--gold-2);color:#081426;padding:4px 14px;border-radius:10px}
 .lp-ledger figcaption{color:#9fb0c5;font-size:13px;text-align:center;margin-top:12px}
 .lp-offer .lp-price-card+.lp-price-card{margin-top:18px}
+
+.other-systems-heading{margin-top:56px}
