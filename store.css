@@ -15,6 +15,7 @@
 .systems-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .buy-card{display:flex;flex-direction:column}
 .buy-card ul{grid-template-columns:1fr!important;flex:1}
+.buy-card ul{align-content:start}
 .buy-price{display:flex;align-items:baseline;gap:8px;margin:16px 0 10px}
 .buy-price strong{font-size:34px;line-height:1;color:#fff;font-weight:900}
 .buy-price span{color:#9fb0c5;font-size:13px;font-weight:700}
