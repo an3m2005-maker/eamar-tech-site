@@ -19,6 +19,12 @@
     var label = (a.textContent || '').trim().slice(0, 80);
     if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(a.href)) {
       track('contact_whatsapp', { link_text: label, page_path: location.pathname });
+    } else if (/script\.google\.com\/macros\/|up\.railway\.app\/\?demo/.test(a.href)) {
+      // فتح نسخة تجربة برنامج
+      track('try_demo', { link_text: label, page_path: location.pathname, demo_url: a.href.split('?')[0] });
+    } else if (/gumroad\.com\//.test(a.href)) {
+      // زر الشراء
+      track('begin_checkout', { link_text: label, page_path: location.pathname, product_url: a.href });
     } else if (href.indexOf('mailto:') === 0) {
       track('contact_email', { link_text: label, page_path: location.pathname });
     } else if (href.indexOf('tel:') === 0) {
