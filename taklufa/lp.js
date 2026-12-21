@@ -1,7 +1,8 @@
-/* صفحة قالب تكلفة الوجبات: بكسل ميتا + زر الشراء الثابت */
+/* صفحات القوالب: بكسل ميتا + زر الشراء الثابت (بيانات المنتج من خصائص body) */
 (function () {
   var PIXEL_ID = '2322315624995676';
-  var PRODUCT = { content_ids: ['fosdix'], content_name: 'حاسبة تكلفة الوجبات والتسعير', content_type: 'product', value: 39, currency: 'USD' };
+  var d = document.body.dataset || {};
+  var PRODUCT = { content_ids: [d.pid || 'fosdix'], content_name: d.pname || 'حاسبة تكلفة الوجبات والتسعير', content_type: 'product', value: +(d.price || 39), currency: 'USD' };
 
   /* كود البكسل الرسمي من ميتا */
   !function (f, b, e, v, n, t, s) {
