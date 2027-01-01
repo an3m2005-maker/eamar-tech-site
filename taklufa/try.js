@@ -16,15 +16,9 @@
       unit: { 'كيلو': ['كجم', 1], 'حبة': ['حبة', 1], 'لتر': ['لتر', 1] },
       rows: [['سميد خشن', 'كيلو', '3.8', '6'], ['سمن', 'كيلو', '35', '1.5'], ['زبادي', 'كيلو', '7', '3'], ['سكر وجوز هند', 'كيلو', '8', '2.5'], ['قطر', 'كيلو', '3.73', '3']], blank: ['', 'كيلو', '', ''],
       fields: [['units', 'كم وحدة تعطي الدفعة؟', '6'], ['waste', 'الهالك %', '3'], ['mins', 'دقائق العمل', '90'], ['hour', 'أجر الساعة', '20'], ['over', 'مصاريف أخرى %', '15'], ['pack', 'تغليف الوحدة', '1.2'], ['margin', 'الهامش المطلوب %', '25'], ['price', 'سعر الجملة الحالي', '55']]
-    },
-    cert: {
-      name: 'مشروع فيلا',
-      cols: [['n', 'البند'], ['p', 'سعر الوحدة'], ['b', 'المنفذ سابقًا'], ['q', 'المنفذ حتى الآن']],
-      rows: [['أعمال الحفر (م³)', '18', '450', '450'], ['خرسانة القواعد (م³)', '950', '80', '120'], ['خرسانة الأعمدة (م³)', '1300', '10', '45']], blank: ['', '', '', ''],
-      fields: [['ret', 'خصم الضمان %', '10'], ['adv', 'استرداد الدفعة المقدمة %', '10'], ['vat', 'الضريبة %', '15']]
     }
   }[kind];
-  var T = { meal: ['اسم الطبق', 'مكونات الطبق', 'السعر', 'احسب كل أصنافك بالملف الكامل', 'مادة'], sweets: ['اسم المنتج', 'مكونات الدفعة', 'الإنتاج والسعر', 'احسب كل منتجاتك بالملف الكامل', 'مادة'], cert: ['اسم المشروع', 'بنود العقد والكميات المنفذة', 'شروط العقد', 'جهّز مستخلصك بالملف الكامل', 'بندًا'] }[kind];
+  var T = { meal: ['اسم الطبق', 'مكونات الطبق', 'السعر', 'احسب كل أصنافك بالملف الكامل', 'مادة'], sweets: ['اسم المنتج', 'مكونات الدفعة', 'الإنتاج والسعر', 'احسب كل منتجاتك بالملف الكامل', 'مادة'] }[kind];
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function num(v) { v = String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace('٫', '.').replace(/[٬,\s]/g, ''); return v === '' ? 0 : (/^\d*\.?\d*$/.test(v) ? Number(v) : NaN); }
   function f(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -39,7 +33,7 @@
   function units(r) { var s = r.querySelector('select'); if (!s) return; r.querySelector('[data-k=p]').previousSibling.data = 'سعر ال' + s.value; r.querySelector('[data-k=q]').previousSibling.data = 'الكمية ' + C.unit[s.value][0]; }
   function add(v) {
     var r = el('div', 'try-row'); C.cols.forEach(function (c, k) { var l = c[0] === 'u' ? pick(c[1], v[k]) : field(c[1], v[k], c[0] === 'n'); l.firstChild.nextSibling.setAttribute('data-k', c[0]); r.appendChild(l); });
-    var x = el('button', 'try-x', '×'); x.type = 'button'; x.setAttribute('aria-label', kind === 'cert' ? 'احذف البند' : 'احذف المادة'); x.onclick = function () { r.remove(); calc(); }; r.appendChild(x); units(r); r.addEventListener('change', function () { units(r); calc(); }); rows.appendChild(r); return r;
+    var x = el('button', 'try-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'احذف المادة'); x.onclick = function () { r.remove(); calc(); }; r.appendChild(x); units(r); r.addEventListener('change', function () { units(r); calc(); }); rows.appendChild(r); return r;
   }
   C.rows.forEach(add);
   if (kind === 'meal') rows.classList.add('try-five');
@@ -57,15 +51,6 @@
     box.querySelectorAll('input[inputmode]').forEach(function (i) { var n = num(i.value), e = isNaN(n); i.setAttribute('aria-invalid', e); bad = bad || e; });
     Object.keys(F).forEach(function (k) { v[k] = num(F[k].value); });
     if (bad) return show('راجع الأرقام', '-', [], 'اكتب أرقامًا موجبة فقط في خانات الأسعار والكميات.');
-    if (kind === 'cert') {
-      var prev = 0, cum = 0, less = false;
-      rows.querySelectorAll('.try-row').forEach(function (r) { var g = function (k) { return num(r.querySelector('[data-k=' + k + ']').value); }; prev += g('p') * g('b'); cum += g('p') * g('q'); less = less || g('q') < g('b'); });
-      if (less) return show('راجع الكميات', '-', [], 'المنفذ حتى الآن يشمل السابق، فلا يكون أقل منه.');
-      if (v.ret + v.adv > 100) return show('راجع النسب', '-', [], 'مجموع خصم الضمان واسترداد الدفعة المقدمة لا يتجاوز 100%.');
-      var due = function (x) { return x * (1 - v.ret / 100 - v.adv / 100) * (1 + v.vat / 100); }, now = cum - prev, net1 = now * (1 - v.ret / 100 - v.adv / 100), neg = function (x) { return x ? '-' + f(x) : f(0); };
-      return show('المستحق لهذا المستخلص بالريال', f(due(now)), [['قيمة أعمال هذا المستخلص', f(now)], ['خصم الضمان', neg(now * v.ret / 100)], ['استرداد الدفعة المقدمة', neg(now * v.adv / 100)], ['الصافي قبل الضريبة', f(net1)], ['الضريبة', f(net1 * v.vat / 100)], ['المستحق سابقًا', f(due(prev))], ['المستحق التراكمي', f(due(cum))]],
-        now ? 'الملف الكامل يُخرج هذه الأرقام في شهادة دفع جاهزة للطباعة والتوقيع.' : 'اكتب الكميات المنفذة حتى الآن لتظهر قيمة المستخلص.');
-    }
     var mat = 0, name = nm.querySelector('input').value.trim() || 'هذا الصنف', zero = false;
     rows.querySelectorAll('.try-row').forEach(function (r) { var g = function (k) { return num(r.querySelector('[data-k=' + k + ']').value); };
       if (kind === 'meal') { var y = g('y'); if (g('p') && g('q') && !(y > 0 && y <= 100)) zero = true; else if (y) mat += g('p') / (y / 100) * g('q') / C.unit[r.querySelector('select').value][1]; } else mat += g('p') * g('q'); });
