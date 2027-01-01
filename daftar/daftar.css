@@ -1,0 +1,5 @@
+.shot{margin:0;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(8,20,38,.28);background:#fff}.shot img{width:100%}
+.duo{display:grid;gap:30px;align-items:center}.duo h2{font-size:clamp(25px,4vw,34px);margin-bottom:12px}.duo p{color:var(--muted);font-size:17.5px}
+.safe a{color:#8a4b00;font-weight:800;text-decoration:underline}.faq a{color:#8a4b00;font-weight:700;text-decoration:underline}
+@media(min-width:720px){.cards.three{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.duo{grid-template-columns:.8fr 1.2fr;gap:48px}.duo.flip>div{order:2}.duo.flip{grid-template-columns:1.2fr .8fr}}

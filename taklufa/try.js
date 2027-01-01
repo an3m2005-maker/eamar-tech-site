@@ -1,0 +1,66 @@
+/* حاسبة حيّة بنفس معادلات ملف البيع، لصنف واحد. تحسب داخل المتصفح ولا ترسل شيئًا. */
+(function () {
+  var box = document.querySelector('[data-calc]'); if (!box) return;
+  var kind = box.getAttribute('data-calc'), used = false;
+  var C = {
+    meal: {
+      name: 'نص دجاج مع رز',
+      cols: [['n', 'المادة'], ['p', 'سعر الكيلو'], ['y', 'الصافي %'], ['q', 'الكمية جرام']],
+      rows: [['دجاج', '14', '85', '350'], ['رز', '7', '100', '180'], ['زيت وبهارات', '18', '100', '25']], blank: ['', '', '100', ''],
+      fields: [['price', 'سعرك الحالي شامل الضريبة', '21'], ['vat', 'الضريبة %', '15'], ['target', 'نسبة التكلفة المستهدفة %', '38']]
+    },
+    sweets: {
+      name: 'صينية بسبوسة',
+      cols: [['n', 'المادة'], ['p', 'سعر الكيلو'], ['q', 'الكمية كجم']],
+      rows: [['سميد خشن', '3.8', '6'], ['سمن', '35', '1.5'], ['زبادي', '7', '3'], ['سكر وجوز هند', '8', '2.5'], ['قطر', '3.73', '3']], blank: ['', '', ''],
+      fields: [['units', 'كم وحدة تعطي الدفعة؟', '6'], ['waste', 'الهالك %', '3'], ['mins', 'دقائق العمل', '90'], ['hour', 'أجر الساعة', '20'], ['over', 'مصاريف أخرى %', '15'], ['pack', 'تغليف الوحدة', '1.2'], ['margin', 'الهامش المطلوب %', '25'], ['price', 'سعر الجملة الحالي', '55']]
+    }
+  }[kind];
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+  function num(v) { v = String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace('٫', '.').replace(/[٬,\s]/g, ''); return v === '' ? 0 : (/^\d*\.?\d*$/.test(v) ? Number(v) : NaN); }
+  function f(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function up(v, s) { return Math.ceil(Number((v / s).toFixed(6))) * s; }
+  function field(label, val, text) { var l = el('label', '', label), i = el('input'); i.value = val; if (!text) i.inputMode = 'decimal'; l.appendChild(i); return l; }
+
+  var left = el('div', 'try-in'), right = el('div', 'try-out'), rows = el('div'), grid = el('div', 'try-grid'), F = {};
+  right.setAttribute('aria-live', 'polite');
+  var nm = field(kind === 'meal' ? 'اسم الطبق' : 'اسم المنتج', C.name, true); left.appendChild(nm);
+  left.appendChild(el('h3', 'try-sub', kind === 'meal' ? 'مكونات الطبق' : 'مكونات الدفعة')); left.appendChild(rows);
+  function add(v) {
+    var r = el('div', 'try-row'); C.cols.forEach(function (c, k) { var l = field(c[1], v[k], c[0] === 'n'); l.firstChild.nextSibling.setAttribute('data-k', c[0]); r.appendChild(l); });
+    var x = el('button', 'try-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'احذف المادة'); x.onclick = function () { r.remove(); calc(); }; r.appendChild(x); rows.appendChild(r); return r;
+  }
+  C.rows.forEach(add);
+  if (kind === 'sweets') rows.classList.add('try-three');
+  var b = el('button', 'try-add', 'أضف مادة'); b.type = 'button'; b.onclick = function () { if (rows.children.length < 15) add(C.blank).querySelector('input').focus(); }; left.appendChild(b);
+  left.appendChild(el('h3', 'try-sub', kind === 'meal' ? 'السعر' : 'الإنتاج والسعر'));
+  C.fields.forEach(function (x) { var l = field(x[1], x[2]); F[x[0]] = l.querySelector('input'); grid.appendChild(l); }); left.appendChild(grid);
+
+  var big = el('p', 'try-big'), bigT = el('span'), bigV = el('b'); big.appendChild(bigT); big.appendChild(bigV);
+  var dl = el('dl'), say = el('p', 'try-say'), buy = el('a', 'btn btn-buy', kind === 'meal' ? 'احسب كل أصنافك بالملف الكامل' : 'احسب كل منتجاتك بالملف الكامل'); buy.href = '#offer';
+  [big, dl, say, buy].forEach(function (n) { right.appendChild(n); });
+  function show(title, main, list, text) { bigT.textContent = title; bigV.textContent = main; dl.textContent = ''; list.forEach(function (p) { var d = el('div'); d.appendChild(el('dt', '', p[0])); d.appendChild(el('dd', '', p[1])); dl.appendChild(d); }); say.textContent = text; }
+
+  function calc() {
+    var bad = false, v = {};
+    box.querySelectorAll('input[inputmode]').forEach(function (i) { var n = num(i.value), e = isNaN(n); i.setAttribute('aria-invalid', e); bad = bad || e; });
+    Object.keys(F).forEach(function (k) { v[k] = num(F[k].value); });
+    if (bad) return show('راجع الأرقام', '-', [], 'اكتب أرقامًا موجبة فقط في خانات الأسعار والكميات.');
+    var mat = 0, name = nm.querySelector('input').value.trim() || 'هذا الصنف', zero = false;
+    rows.querySelectorAll('.try-row').forEach(function (r) { var g = function (k) { return num(r.querySelector('[data-k=' + k + ']').value); };
+      if (kind === 'meal') { var y = g('y'); if (g('p') && g('q') && !(y > 0 && y <= 100)) zero = true; else if (y) mat += g('p') / (y / 100) * g('q') / 1000; } else mat += g('p') * g('q'); });
+    if (kind === 'meal') {
+      if (zero) return show('راجع نسبة الصافي', '-', [], 'نسبة الصافي بعد التنظيف تكون بين 1 و100.');
+      if (!mat || !(v.target > 0 && v.target <= 100)) return show('تكلفة الطبق', f(mat), [], 'اكتب سعر المواد وكمياتها ونسبة مستهدفة بين 1 و100.');
+      var tax = 1 + v.vat / 100, net = v.price / tax, min = up(mat / (v.target / 100) * tax, .5);
+      return show('تكلفة ' + name + ' بالريال', f(mat), [['نسبة التكلفة من السعر', net ? (mat / net * 100).toFixed(1) + '%' : '-'], ['ربحك قبل بقية المصاريف', net ? f(net - mat) : '-'], ['أقل سعر يحقق نسبتك', f(min)]],
+        !v.price ? 'اكتب سعرك الحالي لتعرف هل يناسبك.' : net < mat ? 'تبيع بأقل من تكلفة المواد.' : v.price >= min ? 'سعرك يحقق النسبة التي تريدها.' : 'سعرك أقل من السعر المطلوب بـ ' + f(min - v.price) + ' ريال.');
+    }
+    if (!(v.units > 0) || v.waste >= 100 || v.margin >= 100) return show('راجع الأرقام', '-', [], 'عدد الوحدات أكبر من صفر، والهالك والهامش أقل من 100%.');
+    var batch = (mat + v.mins / 60 * v.hour) * (1 + v.over / 100), unit = batch / (v.units * (1 - v.waste / 100)) + v.pack, w = up(unit / (1 - v.margin / 100), .1);
+    show('تكلفة ' + name + ' بالريال', f(unit), [['تكلفة الدفعة كاملة', f(batch)], ['هامشك الحالي', v.price ? ((v.price - unit) / v.price * 100).toFixed(0) + '%' : '-'], ['أقل سعر جملة', f(w)]],
+      !v.price ? 'اكتب سعرك الحالي لتعرف هل يناسبك.' : v.price < unit ? 'تبيع بأقل من التكلفة.' : v.price >= w ? 'سعرك يحقق الهامش الذي تريده.' : 'سعرك أقل من السعر المطلوب بـ ' + f(w - v.price) + ' ريال.');
+  }
+  box.addEventListener('input', function () { calc(); if (!used) { used = true; try { window.gtag && gtag('event', 'try_calculator', { page_path: location.pathname }); } catch (_) {} } });
+  box.textContent = ''; box.className = 'try'; box.appendChild(left); box.appendChild(right); calc();
+})();
