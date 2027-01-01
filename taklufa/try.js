@@ -5,14 +5,16 @@
   var C = {
     meal: {
       name: 'نص دجاج مع رز',
-      cols: [['n', 'المادة'], ['p', 'سعر الكيلو'], ['y', 'الصافي %'], ['q', 'الكمية جرام']],
-      rows: [['دجاج', '14', '85', '350'], ['رز', '7', '100', '180'], ['زيت وبهارات', '18', '100', '25']], blank: ['', '', '100', ''],
-      fields: [['price', 'سعرك الحالي شامل الضريبة', '21'], ['vat', 'الضريبة %', '15'], ['target', 'نسبة التكلفة المستهدفة %', '38']]
+      cols: [['n', 'المادة'], ['u', 'الوحدة'], ['p', 'سعر الكيلو'], ['y', 'الصافي %'], ['q', 'الكمية جرام']],
+      unit: { 'كيلو': ['جرام', 1000], 'حبة': ['حبة', 1], 'لتر': ['مل', 1000] },
+      rows: [['دجاجة كاملة', 'حبة', '15', '100', '0.5'], ['رز', 'كيلو', '7', '100', '180'], ['زيت وبهارات', 'كيلو', '18', '100', '25']], blank: ['', 'كيلو', '', '100', ''],
+      fields: [['price', 'سعرك الحالي شامل الضريبة', '25'], ['vat', 'الضريبة %', '15'], ['target', 'نسبة التكلفة المستهدفة %', '38']]
     },
     sweets: {
       name: 'صينية بسبوسة',
-      cols: [['n', 'المادة'], ['p', 'سعر الكيلو'], ['q', 'الكمية كجم']],
-      rows: [['سميد خشن', '3.8', '6'], ['سمن', '35', '1.5'], ['زبادي', '7', '3'], ['سكر وجوز هند', '8', '2.5'], ['قطر', '3.73', '3']], blank: ['', '', ''],
+      cols: [['n', 'المادة'], ['u', 'الوحدة'], ['p', 'سعر الكيلو'], ['q', 'الكمية كجم']],
+      unit: { 'كيلو': ['كجم', 1], 'حبة': ['حبة', 1], 'لتر': ['لتر', 1] },
+      rows: [['سميد خشن', 'كيلو', '3.8', '6'], ['سمن', 'كيلو', '35', '1.5'], ['زبادي', 'كيلو', '7', '3'], ['سكر وجوز هند', 'كيلو', '8', '2.5'], ['قطر', 'كيلو', '3.73', '3']], blank: ['', 'كيلو', '', ''],
       fields: [['units', 'كم وحدة تعطي الدفعة؟', '6'], ['waste', 'الهالك %', '3'], ['mins', 'دقائق العمل', '90'], ['hour', 'أجر الساعة', '20'], ['over', 'مصاريف أخرى %', '15'], ['pack', 'تغليف الوحدة', '1.2'], ['margin', 'الهامش المطلوب %', '25'], ['price', 'سعر الجملة الحالي', '55']]
     },
     cert: {
@@ -33,12 +35,14 @@
   right.setAttribute('aria-live', 'polite');
   var nm = field(T[0], C.name, true); left.appendChild(nm);
   left.appendChild(el('h3', 'try-sub', T[1])); left.appendChild(rows);
+  function pick(label, val) { var l = el('label', '', label), s = el('select'); Object.keys(C.unit).forEach(function (u) { s.appendChild(el('option', '', u)); }); s.value = val; l.appendChild(s); return l; }
+  function units(r) { var s = r.querySelector('select'); if (!s) return; r.querySelector('[data-k=p]').previousSibling.data = 'سعر ال' + s.value; r.querySelector('[data-k=q]').previousSibling.data = 'الكمية ' + C.unit[s.value][0]; }
   function add(v) {
-    var r = el('div', 'try-row'); C.cols.forEach(function (c, k) { var l = field(c[1], v[k], c[0] === 'n'); l.firstChild.nextSibling.setAttribute('data-k', c[0]); r.appendChild(l); });
-    var x = el('button', 'try-x', '×'); x.type = 'button'; x.setAttribute('aria-label', kind === 'cert' ? 'احذف البند' : 'احذف المادة'); x.onclick = function () { r.remove(); calc(); }; r.appendChild(x); rows.appendChild(r); return r;
+    var r = el('div', 'try-row'); C.cols.forEach(function (c, k) { var l = c[0] === 'u' ? pick(c[1], v[k]) : field(c[1], v[k], c[0] === 'n'); l.firstChild.nextSibling.setAttribute('data-k', c[0]); r.appendChild(l); });
+    var x = el('button', 'try-x', '×'); x.type = 'button'; x.setAttribute('aria-label', kind === 'cert' ? 'احذف البند' : 'احذف المادة'); x.onclick = function () { r.remove(); calc(); }; r.appendChild(x); units(r); r.addEventListener('change', function () { units(r); calc(); }); rows.appendChild(r); return r;
   }
   C.rows.forEach(add);
-  if (kind === 'sweets') rows.classList.add('try-three');
+  if (kind === 'meal') rows.classList.add('try-five');
   var b = el('button', 'try-add', 'أضف ' + T[4]); b.type = 'button'; b.onclick = function () { if (rows.children.length < 15) add(C.blank).querySelector('input').focus(); }; left.appendChild(b);
   left.appendChild(el('h3', 'try-sub', T[2]));
   C.fields.forEach(function (x) { var l = field(x[1], x[2]); F[x[0]] = l.querySelector('input'); grid.appendChild(l); }); left.appendChild(grid);
@@ -64,7 +68,7 @@
     }
     var mat = 0, name = nm.querySelector('input').value.trim() || 'هذا الصنف', zero = false;
     rows.querySelectorAll('.try-row').forEach(function (r) { var g = function (k) { return num(r.querySelector('[data-k=' + k + ']').value); };
-      if (kind === 'meal') { var y = g('y'); if (g('p') && g('q') && !(y > 0 && y <= 100)) zero = true; else if (y) mat += g('p') / (y / 100) * g('q') / 1000; } else mat += g('p') * g('q'); });
+      if (kind === 'meal') { var y = g('y'); if (g('p') && g('q') && !(y > 0 && y <= 100)) zero = true; else if (y) mat += g('p') / (y / 100) * g('q') / C.unit[r.querySelector('select').value][1]; } else mat += g('p') * g('q'); });
     if (kind === 'meal') {
       if (zero) return show('راجع نسبة الصافي', '-', [], 'نسبة الصافي بعد التنظيف تكون بين 1 و100.');
       if (!mat || !(v.target > 0 && v.target <= 100)) return show('تكلفة الطبق', f(mat), [], 'اكتب سعر المواد وكمياتها ونسبة مستهدفة بين 1 و100.');
