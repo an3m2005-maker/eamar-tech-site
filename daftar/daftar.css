@@ -3,3 +3,4 @@
 .safe a{color:#8a4b00;font-weight:800;text-decoration:underline}.faq a{color:#8a4b00;font-weight:700;text-decoration:underline}
 @media(min-width:720px){.cards.three{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.duo{grid-template-columns:.8fr 1.2fr;gap:48px}.duo.flip>div{order:2}.duo.flip{grid-template-columns:1.2fr .8fr}}
+.btn-demo{background:#fff;color:var(--navy);border:1px solid #b9c4d2}
