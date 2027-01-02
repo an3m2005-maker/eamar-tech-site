@@ -41,3 +41,9 @@
     }
   }
 })();
+
+/* في الجوال تأتي الحاسبة بعد العنوان مباشرة، ولقطة الملف تحتها */
+(function () {
+  var fig = document.querySelector('.hero .sheet'), t = document.querySelector('#try .wrap');
+  if (fig && t && window.matchMedia('(max-width:899px)').matches) { fig.classList.add('moved'); t.appendChild(fig); }
+})();
